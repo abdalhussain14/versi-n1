@@ -7,7 +7,8 @@ from tkinter import filedialog, messagebox
 #Importamos la información del resto del proyecto como funciones y variables.
 
 from V1.airport import *
-
+from V2.aircraft import *
+from V2 import *
 #Clase que abre una ventana para poner: código ICAO, latitud y longitud (en formato decimal). El objeto tiene atributos definidos en el __init__, que se modifican una vez el usuario cierra la ventana.
 
 class AirportDataInput:
@@ -153,9 +154,49 @@ def SaveSchengenAirportsButton(airports, filename):
     SaveSchengenAirports(airports, filename)
     ShowMessage("Información", "Los aeropuertos Schengen se han guardado en un fichero correctamente.")
 
+#Funciones para versión 2.
+
+#Función para actualizar el cuadro de texto de las llegadas.
+
+def RefreshArrivals():
+    global arrivals
+    arrivals_text_box.delete("1.0", "end")
+    for i in range(len(arrivals)):
+        formated_text = arrivals[i].id + " " + arrivals[i].airline + " " + arrivals[i].origin + " " + arrivals[i].landing_time + "\n"
+        arrivals_text_box.insert(tk.END, formated_text)
+
+#Función para cargar un fichero con la lista de llegadas.
+
+def LoadArrivalsButton():
+    global arrivals
+    file = filedialog.askopenfilename(title="Selecciona un archivo")
+    if file:
+        arrivals = LoadArrivals(file)
+    # Una vez cargadas las llegadas y almacenados en la lista 'arrivals', hacemos que en la caja de legadas salgan las llegadas del fichero.
+    RefreshArrivals()
+
+#Función para guardar las llegadas en un fichero.
+
+def SaveArrivalsButton():
+    global arrivals
+    SaveFlights(arrivals, "../V2/llegadas.txt")
+    ShowMessage("Información", "Las llegadas se han guardado en el fichero 'llegadas.txt'.")
+
+#Función que solo enseña las trayectorias de los vuelos de larga distáncia.
+
+def MapLongDistanceFlights():
+    global arrivals
+    global airports
+    long_distance_flights = LongDistanceArrivals(arrivals, airports)
+    MapFlights(long_distance_flights, airports)
+
 #Creamos la lista que guardarà los aeropuertos.
 
 airports = []
+
+#Creamos la lista que guardarà las llegadas.
+
+arrivals = []
 
 #Creamos la ventana con su título, tamaño y filas y columnas.
 
@@ -168,8 +209,8 @@ main_interface.rowconfigure(2, weight=1)
 main_interface.rowconfigure(3, weight=1)
 main_interface.columnconfigure(0, weight=1)
 main_interface.columnconfigure(1, weight=1)
-main_interface.columnconfigure(2, weight=1)
-main_interface.columnconfigure(3, weight=1)
+main_interface.columnconfigure(2, weight=75)
+main_interface.columnconfigure(3, weight=75)
 
 #Creamos el espacio etiquetado para los botones relacionados con los aeropuertos.
 
@@ -190,7 +231,7 @@ frame_airports_buttons.columnconfigure(0, weight=1)
 #Creamos el espacio etiquetado para el cuadro de texto relacionado con los aeropuertos.
 
 frame_airports_text_box = tk.LabelFrame(main_interface, text ="Aeropuertos")
-frame_airports_text_box.grid(row=0, column=2, columnspan = 2, padx=5, pady=5, sticky=N + S + E + W)
+frame_airports_text_box.grid(row=0, column=2, padx=5, pady=5, sticky=N + S + E + W)
 
 #Configuramos este espacio etiquetado para que los objetos en su interior ocupen su espacio asignado.
 
@@ -208,11 +249,10 @@ add_airport_Button.grid(row=1, column=0, padx=5, pady=5, sticky = N + S + E + W)
 delete_airport_Button = Button(frame_airports_buttons, text="Eliminar aeropuerto", bg='pink', fg="black", command=DeleteAirportButton)
 delete_airport_Button.grid(row=2, column=0, padx=5, pady=5, sticky = N + S + E + W)
 
-change_schengen_airport_Button = Button(frame_airports_buttons, text="Assignar aeropuertos Schengen", bg='light yellow', fg="black", command=SetSchengenButton)
+change_schengen_airport_Button = Button(frame_airports_buttons, text="Assignar aeropuertos Schengen", bg='pink', fg="black", command=SetSchengenButton)
 change_schengen_airport_Button.grid(row=3, column=0, padx=5, pady=5, sticky = N + S + E + W)
 
-save_schengen_airports_Button = Button(frame_airports_buttons, text="Guardar aeropuertos Schengen", bg='light yellow', fg="black", command=lambda:SaveSchengenAirportsButton(airports, "schengen.txt"))
-
+save_schengen_airports_Button = Button(frame_airports_buttons, text="Guardar aeropuertos Schengen", bg='pink', fg="black", command=lambda:SaveSchengenAirportsButton(airports, "schengen.txt"))
 save_schengen_airports_Button.grid(row=4, column=0, padx=5, pady=5, sticky = N + S + E + W)
 
 graph_airports_Button = Button(frame_airports_buttons, text="Gráfico aeropuertos Schengen", bg='light yellow', fg="black", command=lambda:PlotAirports(airports))
@@ -225,6 +265,62 @@ map_airports_Button.grid(row=6, column=0, padx=5, pady=5, sticky = N + S + E + W
 
 airports_text_box = Text(frame_airports_text_box)
 airports_text_box.grid(row=0, column=0, padx=5, pady=5, sticky = N + S + E + W)
+
+#Botones de la versión 2.
+
+#Creamos el espacio etiquetado para los botones relacionados con las llegadas.
+
+frame_arrivals_buttons = tk.LabelFrame(main_interface, text ="Vuelos")
+frame_arrivals_buttons.grid(row=0, column=1, padx=5, pady=5, sticky=N + S + E + W)
+
+#Configuramos este espacio etiquetado para que pueda contener los botones añadiendo filas y columnas.
+
+frame_arrivals_buttons.rowconfigure(0, weight=1)
+frame_arrivals_buttons.rowconfigure(1, weight=1)
+frame_arrivals_buttons.rowconfigure(2, weight=1)
+frame_arrivals_buttons.rowconfigure(3, weight=1)
+frame_arrivals_buttons.rowconfigure(4, weight=1)
+frame_arrivals_buttons.rowconfigure(5, weight=1)
+frame_arrivals_buttons.rowconfigure(6, weight=1)
+frame_arrivals_buttons.columnconfigure(0, weight=1)
+
+#Creamos el espacio etiquetado para el cuadro de texto relacionado con las llegadas.
+
+frame_arrivals_text_box = tk.LabelFrame(main_interface, text ="Vuelos")
+frame_arrivals_text_box.grid(row=0, column=3, padx=5, pady=5, sticky=N + S + E + W)
+
+#Configuramos este espacio etiquetado para que los objetos en su interior ocupen su espacio asignado.
+
+frame_arrivals_text_box.rowconfigure(0, weight=1)
+frame_arrivals_text_box.columnconfigure(0, weight=1)
+
+#Creamos cada uno de los botones con uso en el espacio correspondiente y con sus nombres. También les asignamos las funciones de las acciones que deben hacer.
+
+load_arrivals_Button = Button(frame_arrivals_buttons, text="Cargar llegadas", bg='pink', fg="black", command=LoadArrivalsButton)
+load_arrivals_Button.grid(row=0, column=0, padx=5, pady=5, sticky = N + S + E + W)
+
+save_arrivals_Button = Button(frame_arrivals_buttons, text="Guardar llegadas", bg='pink', fg="black", command=SaveArrivalsButton)
+save_arrivals_Button.grid(row=1, column=0, padx=5, pady=5, sticky = N + S + E + W)
+
+plot_arrivals_Button = Button(frame_arrivals_buttons, text="Gráfico llegadas por hora", bg='light yellow', fg="black", command=lambda:PlotArrivals(arrivals))
+plot_arrivals_Button.grid(row=2, column=0, padx=5, pady=5, sticky = N + S + E + W)
+
+plot_airlines_Button = Button(frame_arrivals_buttons, text="Gráfico llegadas por aerolínea", bg='light yellow', fg="black", command=lambda:PlotAirlines(arrivals))
+plot_airlines_Button.grid(row=3, column=0, padx=5, pady=5, sticky = N + S + E + W)
+
+plot_schengen_arrivals_Button = Button(frame_arrivals_buttons, text="Gráfico llegadas Schengen", bg='light yellow', fg="black", command=lambda:PlotFlightsType(arrivals))
+plot_schengen_arrivals_Button.grid(row=4, column=0, padx=5, pady=5, sticky = N + S + E + W)
+
+map_arrivals_Button = Button(frame_arrivals_buttons, text="Mapa trayectorias", bg='light blue', fg="black", command=lambda:MapFlights(arrivals, airports))
+map_arrivals_Button.grid(row=5, column=0, padx=5, pady=5, sticky = N + S + E + W)
+
+map_long_arrivals_Button = Button(frame_arrivals_buttons, text="Mapa trayectorias (>2000km)", bg='light blue', fg="black", command=MapLongDistanceFlights)
+map_long_arrivals_Button.grid(row=6, column=0, padx=5, pady=5, sticky = N + S + E + W)
+
+#Creamos el quadro de texto para la introducción y visualización de datos sobre llegadas.
+
+arrivals_text_box = Text(frame_arrivals_text_box)
+arrivals_text_box.grid(row=0, column=0, padx=5, pady=5, sticky = N + S + E + W)
 
 #Llamamos .mainloop(), que permite el uso de la interfaz.
 

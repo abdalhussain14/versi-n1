@@ -1,7 +1,7 @@
 #Importamos matplotlib para poder hacer el gráfico de los aeropuertos Schengen.
 
 import matplotlib.pyplot as pyplot
-
+import os
 #Creamos una clase que usaremos para definir los datos de cada aeropuerto.
 
 class Airport:
@@ -232,7 +232,7 @@ def PlotAirports(airports):
     pyplot.legend(["Schengen", "No Schengen"])
     pyplot.show()
 
-#Enseñamos los aeropuertos de la lista en Google Earth y separados por colores según si son schengen (amarillo) o no (rojo).
+#Enseñamos los aeropuertos de la lista en Google Earth Pro y separados por colores según si son schengen (amarillo) o no (rojo).
 
 def MapAirports(airports):
     kml_file = open("airports_map.kml", "w")
@@ -247,3 +247,19 @@ def MapAirports(airports):
             kml_file.write("\n<Placemark> <name>" + airport.icao + "</name> <styleUrl>#puntoRojo</styleUrl> <Point> <coordinates> " + str(airport.longitude) + "," + str(airport.latitude) + " </coordinates> </Point> </Placemark>")
     kml_file.write('</Document>\n</kml>')
     kml_file.close()
+    os.startfile("airports_map.kml")
+
+# Función para conseguir un aeropuerto de la lista de aeropuertos solo poniendo el código ICAO.
+
+def GetAirport(airports, icao_code):
+    i = 0
+    encontrado = False
+    while not encontrado and i < len(airports):
+        if airports[i].icao == icao_code:
+            encontrado = True
+        else:
+            i = i + 1
+    if encontrado:
+        return airports[i]
+    else:
+        return None
